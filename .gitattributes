@@ -1,0 +1,3 @@
+# GitHub language stats: Python test/benchmark harnesses for the Rust crates
+rust/tests/** linguist-vendored
+rust/benchmarks/** linguist-vendored
