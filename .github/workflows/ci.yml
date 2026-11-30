@@ -1,0 +1,46 @@
+name: VLM Validation
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+  workflow_dispatch:
+
+jobs:
+  validate:
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Install uv
+        uses: astral-sh/setup-uv@v6
+
+      - name: Set up Python
+        run: uv python install 3.10
+
+      - name: Create virtual environment
+        run: uv venv --python 3.10
+
+      - name: Install CPU PyTorch
+        run: uv pip install torch torchvision --index-url https://download.pytorch.org/whl/cpu
+
+      - name: Install Python dependencies
+        run: uv pip install pillow tiktoken tokenizers maturin
+
+      - name: Set up Rust
+        run: rustup update stable && rustup default stable
+
+      - name: Build RustBPE
+        run: |
+          source .venv/bin/activate
+          cd rustbpe
+          maturin develop --release
+
+      - name: Validate vision projector
+        run: .venv/bin/python -m test.test_projector
+
+      - name: Validate VLM tokenizer
+        run: .venv/bin/python -m test.test_tokenizer_vlm
